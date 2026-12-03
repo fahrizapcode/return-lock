@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rental detail</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#FFFFFF}
+*{box-sizing:border-box}
+a{color:#0A4DFF;text-decoration:none}a:hover{color:#0838B8}
+button{font-family:inherit;cursor:pointer}
+input,textarea{font-family:inherit}
+.num{font-variant-numeric:tabular-nums}
+</style>
+</helmet>
+<div style="font-family:'Manrope',system-ui,sans-serif;color:#0A1A4A;background:#FFFFFF;min-height:100vh;padding:32px clamp(20px,3.5vw,48px) 48px">
+<div style="max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:40px">
+
+<header style="display:flex;flex-direction:column;gap:14px">
+<a href="Main.dc.html" style="align-self:flex-start;font-size:13px;font-weight:600">← Rentals</a>
+<div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:12px">
+<h1 style="margin:0;font-size:24px;font-weight:700;letter-spacing:-0.03em">Canon EOS R50</h1>
+<span class="num" style="font-size:14px;color:#5B6684">#14</span>
+<span style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500"><span aria-hidden="true" style="width:7px;height:7px;border-radius:50%;background:#0A4DFF"></span>Out with Rafi</span>
+</div>
+</header>
+
+<section style="display:flex;flex-wrap:wrap;gap:32px 64px;align-items:flex-end;padding-bottom:32px;border-bottom:1px solid #E6EAF2">
+<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:13px;color:#5B6684">Deposit locked</span><span class="num" style="font-size:56px;font-weight:700;letter-spacing:-0.05em;line-height:1">0.20<span style="font-size:22px;font-weight:600;color:#97A3BF;letter-spacing:-0.02em"> ETH</span></span></div>
+<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:13px;color:#5B6684">Settles by itself in</span><span class="num" style="font-size:56px;font-weight:700;letter-spacing:-0.05em;line-height:1;color:#0A4DFF">2d 14h</span></div>
+<p style="margin:0 0 6px;font-size:14px;line-height:1.5;color:#3A4466;max-width:260px">If you do nothing, Rafi gets the full deposit back after Dec 7, 14:00.</p>
+</section>
+
+<div style="display:flex;flex-wrap:wrap;gap:48px;align-items:flex-start">
+
+<div style="flex:999 1 480px;min-width:0;display:flex;flex-direction:column;gap:40px">
+<dl style="margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:24px">
+<div style="display:flex;flex-direction:column;gap:4px"><dt style="font-size:13px;color:#5B6684">Renter</dt><dd style="margin:0;font-size:15px;font-weight:600">Rafi Pratama</dd><dd class="num" style="margin:0;font-size:12px;color:#5B6684">0x3b9…e21a</dd></div>
+<div style="display:flex;flex-direction:column;gap:4px"><dt style="font-size:13px;color:#5B6684">Return by</dt><dd class="num" style="margin:0;font-size:15px;font-weight:600">Dec 6, 14:00</dd></div>
+<div style="display:flex;flex-direction:column;gap:4px"><dt style="font-size:13px;color:#5B6684">Response window</dt><dd style="margin:0;font-size:15px;font-weight:600">24 hours</dd></div>
+</dl>
+
+<section style="display:flex;flex-direction:column;gap:16px">
+<h2 style="margin:0;font-size:15px;font-weight:600">Timeline</h2>
+<ol style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column">
+<sc-for list="{{ steps }}" as="s" hint-placeholder-count="4">
+<li style="display:flex;gap:16px;padding:14px 0;border-bottom:1px solid #EEF1F6">
+<span class="num" style="{{ s.whenStyle }}">{{ s.when }}</span>
+<span style="display:flex;flex-direction:column;gap:3px"><span style="{{ s.titleStyle }}">{{ s.title }}</span><span style="font-size:13px;line-height:1.5;color:#5B6684">{{ s.body }}</span></span>
+</li>
+</sc-for>
+</ol>
+</section>
+
+<section style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;font-size:13px;color:#5B6684">
+<span>On-chain record</span>
+<span style="display:flex;gap:14px;font-weight:600"><a href="#">Deposit locked (Base)</a><span style="color:#97A3BF;font-weight:500">Reactive check pending</span><span style="color:#97A3BF;font-weight:500">Payout pending</span></span>
+</section>
+</div>
+
+<aside style="flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:18px;padding:24px;border-radius:16px;background:#F7F8FB">
+<h2 style="margin:0;font-size:15px;font-weight:600">Your action</h2>
+<div role="group" aria-label="Choose action" style="display:flex;gap:2px;padding:3px;border-radius:10px;background:#ECEFF5">
+<button type="button" onClick="{{ pickReturn }}" aria-pressed="{{ returnOn }}" style="{{ returnTab }}">Item returned</button>
+<button type="button" onClick="{{ pickClaim }}" aria-pressed="{{ claimOn }}" style="{{ claimTab }}">Report damage</button>
+</div>
+
+<sc-if value="{{ isReturn }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:16px">
+<p style="margin:0;font-size:14px;line-height:1.55;color:#3A4466">The item is back and fine. Rafi gets <b class="num" style="font-weight:600;color:#0A1A4A">0.20 ETH</b> right away.</p>
+<button type="button" style="height:48px;border:0;border-radius:10px;background:#0A4DFF;color:#FFFFFF;font-size:14px;font-weight:600">Confirm return</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ isClaim }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:16px">
+<label style="display:flex;flex-direction:column;gap:8px;font-size:13px;font-weight:600">Amount
+<span style="display:flex;align-items:center;height:48px;padding:0 14px;border:1px solid #D5DBE7;border-radius:10px;background:#FFFFFF"><input type="text" inputmode="decimal" value="0.06" class="num" style="flex:1;min-width:0;border:0;outline:0;font-size:15px;font-weight:600;color:#0A1A4A;background:transparent"><span style="color:#5B6684;font-weight:500">of 0.20 ETH</span></span>
+</label>
+<label style="display:flex;flex-direction:column;gap:8px;font-size:13px;font-weight:600">What happened
+<textarea rows="3" style="border:1px solid #D5DBE7;border-radius:10px;padding:12px 14px;font-size:14px;font-weight:400;color:#0A1A4A;resize:vertical">Scratch on the lens hood</textarea>
+</label>
+<p style="margin:0;font-size:13px;line-height:1.55;color:#5B6684">Rafi has 24 hours to accept or dispute. Silence pays the claim. An unresolved dispute splits it in half.</p>
+<button type="button" style="height:48px;border:0;border-radius:10px;background:#0A1A4A;color:#FFFFFF;font-size:14px;font-weight:600">Submit claim</button>
+</div>
+</sc-if>
+</aside>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":980}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { mode: 'return' }; }
+  renderVals() {
+    const ret = this.state.mode === 'return';
+    const on = 'flex:1;height:38px;border:0;border-radius:8px;background:#FFFFFF;color:#0A1A4A;font-size:13px;font-weight:600;box-shadow:0 1px 2px rgba(10,26,74,0.08)';
+    const off = 'flex:1;height:38px;border:0;border-radius:8px;background:transparent;color:#5B6684;font-size:13px;font-weight:500';
+    const steps = [
+      { when: 'Dec 3, 16:20', title: 'Deposit locked', body: 'Rafi sent 0.20 ETH to the vault.', done: true },
+      { when: 'Now', title: 'Rental in progress', body: 'Nothing to do yet.', now: true },
+      { when: 'Dec 6, 14:00', title: 'Return due', body: 'Confirm the return or report damage within 24 hours.' },
+      { when: 'Dec 7, 14:00', title: 'Settles by itself', body: 'If nobody acts, Rafi is refunded in full.' }
+    ].map((s) => ({ ...s,
+      whenStyle: 'flex:none;width:110px;font-size:13px;padding-top:1px;' + (s.now ? 'color:#0A4DFF;font-weight:600' : 'color:#5B6684'),
+      titleStyle: 'font-size:14px;font-weight:600;' + (s.done || s.now ? 'color:#0A1A4A' : 'color:#5B6684') }));
+    return {
+      steps: steps,
+      isReturn: ret,
+      isClaim: !ret,
+      returnOn: ret ? 'true' : 'false',
+      claimOn: ret ? 'false' : 'true',
+      returnTab: ret ? on : off,
+      claimTab: ret ? off : on,
+      pickReturn: () => this.setState({ mode: 'return' }),
+      pickClaim: () => this.setState({ mode: 'claim' })
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>New rental</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#FFFFFF}
+*{box-sizing:border-box}
+a{color:#0A4DFF;text-decoration:none}a:hover{color:#0838B8}
+button{font-family:inherit;cursor:pointer}
+input{font-family:inherit}
+.num{font-variant-numeric:tabular-nums}
+</style>
+</helmet>
+<div style="font-family:'Manrope',system-ui,sans-serif;color:#0A1A4A;background:#FFFFFF;min-height:100vh;padding:32px clamp(20px,3.5vw,48px) 48px">
+<div style="max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:40px">
+
+<header style="display:flex;flex-direction:column;gap:14px;padding-bottom:28px;border-bottom:1px solid #E6EAF2">
+<a href="Main.dc.html" style="align-self:flex-start;font-size:13px;font-weight:600">← Rentals</a>
+<h1 style="margin:0;font-size:24px;font-weight:700;letter-spacing:-0.03em">New rental</h1>
+<p style="margin:0;font-size:14px;color:#5B6684">Set the terms and send the link. Your renter pays the deposit from it.</p>
+</header>
+
+<div style="display:flex;flex-wrap:wrap;gap:48px;align-items:flex-start">
+
+<form style="flex:999 1 480px;min-width:0;display:flex;flex-direction:column;gap:28px">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px">
+<label style="display:flex;flex-direction:column;gap:8px;font-size:13px;font-weight:600">Item
+<input type="text" value="Canon EOS R50 + 18-45mm" style="height:48px;padding:0 14px;border:1px solid #D5DBE7;border-radius:10px;font-size:15px;color:#0A1A4A">
+</label>
+<label style="display:flex;flex-direction:column;gap:8px;font-size:13px;font-weight:600">Renter name
+<input type="text" value="Rafi Pratama" style="height:48px;padding:0 14px;border:1px solid #D5DBE7;border-radius:10px;font-size:15px;color:#0A1A4A">
+</label>
+<label style="display:flex;flex-direction:column;gap:8px;font-size:13px;font-weight:600">Deposit
+<span style="display:flex;align-items:center;height:48px;padding:0 14px;border:1px solid #D5DBE7;border-radius:10px"><input type="text" inputmode="decimal" value="0.20" class="num" style="flex:1;min-width:0;border:0;outline:0;font-size:15px;font-weight:600;color:#0A1A4A"><span style="color:#5B6684;font-weight:500">ETH</span></span>
+</label>
+<label style="display:flex;flex-direction:column;gap:8px;font-size:13px;font-weight:600">Return by
+<input type="datetime-local" value="2026-12-06T14:00" class="num" style="height:48px;padding:0 14px;border:1px solid #D5DBE7;border-radius:10px;font-size:15px;color:#0A1A4A">
+</label>
+</div>
+
+<fieldset style="border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:10px">
+<legend style="font-size:13px;font-weight:600;padding:0;margin-bottom:10px">Response window</legend>
+<div role="group" style="display:flex;flex-wrap:wrap;gap:2px;padding:3px;border-radius:10px;background:#F1F3F7;align-self:flex-start">
+<sc-for list="{{ windows }}" as="w" hint-placeholder-count="4">
+<button type="button" onClick="{{ w.pick }}" aria-pressed="{{ w.on }}" style="{{ w.style }}">{{ w.label }}</button>
+</sc-for>
+</div>
+<p style="margin:0;font-size:13px;line-height:1.5;color:#5B6684">Time each side has to act after the return date and after a claim. Silence counts as agreement.</p>
+</fieldset>
+
+<dl style="margin:0;display:flex;flex-direction:column;font-size:14px;border-top:1px solid #E6EAF2">
+<div style="display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid #EEF1F6"><dt style="color:#5B6684">You confirm the return</dt><dd style="margin:0;font-weight:600">Rafi gets 0.20 ETH</dd></div>
+<div style="display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid #EEF1F6"><dt style="color:#5B6684">You stay silent until {{ silentBy }}</dt><dd style="margin:0;font-weight:600">Rafi gets 0.20 ETH</dd></div>
+<div style="display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid #EEF1F6"><dt style="color:#5B6684">You report damage</dt><dd style="margin:0;font-weight:600">Up to 0.20 ETH to you</dd></div>
+</dl>
+
+<button type="button" style="align-self:flex-start;height:48px;padding:0 28px;border:0;border-radius:10px;background:#0A4DFF;color:#FFFFFF;font-size:14px;font-weight:600">Create rental link</button>
+</form>
+
+<aside style="flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:20px;padding:24px;border-radius:16px;background:#F7F8FB">
+<h2 style="margin:0;font-size:15px;font-weight:600">Send to Rafi</h2>
+<div style="display:flex;align-items:center;gap:8px;padding:6px 6px 6px 14px;border-radius:10px;background:#FFFFFF;border:1px solid #E6EAF2"><span class="num" style="flex:1;min-width:0;font-size:14px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">returnlock.xyz/r/7Kq2Xb</span><button type="button" style="height:36px;padding:0 14px;border:0;border-radius:8px;background:#0A1A4A;color:#FFFFFF;font-size:13px;font-weight:600">Copy</button></div>
+<div role="img" aria-label="QR code placeholder" style="width:140px;height:140px;border-radius:12px;background:#FFFFFF;border:1px dashed #D5DBE7;display:flex;align-items:center;justify-content:center;font-size:12px;color:#5B6684;text-align:center;padding:12px">QR code</div>
+<p style="margin:0;font-size:13px;line-height:1.55;color:#5B6684">Rafi opens the link, sees the item, deposit and return date, and taps Pay deposit. No address to type.</p>
+</aside>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { win: '24h' }; }
+  renderVals() {
+    const opts = [
+      { id: '5m', label: '5 min (demo)', until: 'Dec 6, 14:05' },
+      { id: '1h', label: '1 hour', until: 'Dec 6, 15:00' },
+      { id: '24h', label: '24 hours', until: 'Dec 7, 14:00' },
+      { id: '3d', label: '3 days', until: 'Dec 9, 14:00' }
+    ];
+    const on = 'height:38px;padding:0 16px;border:0;border-radius:8px;background:#FFFFFF;color:#0A1A4A;font-size:13px;font-weight:600;box-shadow:0 1px 2px rgba(10,26,74,0.08)';
+    const off = 'height:38px;padding:0 16px;border:0;border-radius:8px;background:transparent;color:#5B6684;font-size:13px;font-weight:500';
+    const cur = opts.find((o) => o.id === this.state.win);
+    return {
+      windows: opts.map((o) => ({ ...o, on: o.id === this.state.win ? 'true' : 'false', style: o.id === this.state.win ? on : off, pick: () => this.setState({ win: o.id }) })),
+      silentBy: cur.until
+    };
+  }
+}
+</script>
+</body>
+</html>

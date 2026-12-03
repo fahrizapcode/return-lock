@@ -1,0 +1,10 @@
+out/
+cache/
+broadcast/
+.env
+*.local
+node_modules/
+web/dist/
+.claude/
+deployments.local.json
+*.tsbuildinfo
