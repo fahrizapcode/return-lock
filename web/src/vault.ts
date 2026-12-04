@@ -44,7 +44,10 @@ export const isOpen = (r: Rental) =>
 
 // ------------------------------------------------------------------ event log
 
-const CHUNK = 9_000n; // stay under public RPC getLogs range limits
+// Public RPCs cap the getLogs block range differently (sepolia.base.org allows
+// only 200). Start wide and shrink the chunk whenever a request is refused.
+const MIN_CHUNK = 100n;
+let chunk = 9_000n;
 const eventsById = new Map<bigint, RentalEvents>();
 let scannedTo = deployBlock - 1n;
 
@@ -53,8 +56,15 @@ async function scanEvents(): Promise<void> {
   const latest = await publicClient.getBlockNumber();
   while (scannedTo < latest) {
     const from = scannedTo + 1n;
-    const to = from + CHUNK - 1n < latest ? from + CHUNK - 1n : latest;
-    const logs = await publicClient.getContractEvents({ address: vaultAddress, abi: vaultAbi, fromBlock: from, toBlock: to });
+    const to = from + chunk - 1n < latest ? from + chunk - 1n : latest;
+    let logs;
+    try {
+      logs = await publicClient.getContractEvents({ address: vaultAddress, abi: vaultAbi, fromBlock: from, toBlock: to });
+    } catch (err) {
+      if (chunk <= MIN_CHUNK) throw err;
+      chunk = chunk / 4n > MIN_CHUNK ? chunk / 4n : MIN_CHUNK;
+      continue;
+    }
     for (const log of logs) {
       const args = log.args as { id?: bigint; toOwner?: bigint; toRenter?: bigint };
       if (args.id === undefined || !log.transactionHash) continue;

@@ -82,9 +82,9 @@ export function Landing() {
 
           <div className="hero">
             <h1>
-              Lend your gear.
+              Rental deposits
               <br />
-              <span>Not your KTP.</span>
+              <span>that settle themselves.</span>
             </h1>
             <p>The deposit sits in a smart contract. When someone goes quiet, the deadline settles it, not whoever holds the money.</p>
             <div className="hero-cta">

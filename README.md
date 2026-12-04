@@ -44,8 +44,8 @@ Safety details:
 
 | Contract | Chain | Address |
 |---|---|---|
-| `RentalVault` | Base Sepolia (84532) | `TODO` |
-| `ReturnLockReactive` | Reactive Lasna (5318007) | `TODO` |
+| `RentalVault` | Base Sepolia (84532) | [`0x8054F8FFA438943Dc425f30661E93C853290f071`](https://sepolia.basescan.org/address/0x8054F8FFA438943Dc425f30661E93C853290f071) |
+| `ReturnLockReactive` | Reactive Lasna (5318007) | [`0x8054F8FFA438943Dc425f30661E93C853290f071`](https://lasna.reactscan.net/address/0x8054F8FFA438943Dc425f30661E93C853290f071) |
 
 ## Run the tests
 
