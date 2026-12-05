@@ -2,6 +2,8 @@
 
 Rental deposits that settle themselves.
 
+**Demo video (2 min):** https://youtu.be/DekxUKwV1PU
+
 When you lend a camera to a stranger today, you hold their ID card (KTP) or cash, and whoever holds it decides. ReturnLock keeps the deposit in a smart contract instead, and every case has a fixed outcome when the clock runs out. Nobody can hold a deposit hostage by going quiet.
 
 Built for the Reactive Omni Buildathon, track **Set It and Forget It**.
