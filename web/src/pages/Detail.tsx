@@ -6,6 +6,7 @@ import { clock, eth, shortAddr, when, windowLabel } from '../format';
 import { itemName, outcomeLine, renterFirst, renterLabel, roleOf, silenceLine, statusLabel, type Role } from '../model';
 import { encodeNote } from '../note';
 import { href } from '../router';
+import { useCronTick } from '../cron';
 import { blockTime, closedAutomatically, isOpen, loadOwed, loadRental, Status, useNow, usePolling, type Rental } from '../vault';
 import { errorText, sendVault, useWallet } from '../wallet';
 
@@ -17,6 +18,9 @@ export function Detail({ id }: { id: bigint }) {
     () => (wallet.account ? loadOwed(wallet.account) : Promise.resolve(0n)),
     [wallet.account],
   );
+
+  const overdue = !!rental && isOpen(rental) && now > rental.deadline;
+  const tick = useCronTick(overdue ? rental.deadline : null, now);
 
   if (rental === undefined || rental === null) {
     return (
@@ -69,8 +73,8 @@ export function Detail({ id }: { id: bigint }) {
           </div>
           {open && (
             <div className="figure">
-              <span>{role === 'renter' && r.status === Status.Claimed ? 'Reply within' : 'Settles by itself in'}</span>
-              <span className="figure-value blue num">{left > 0 ? clock(left) : 'Now'}</span>
+              <span>{overdue && tick ? 'Next automatic check in' : role === 'renter' && r.status === Status.Claimed ? 'Reply within' : 'Settles by itself in'}</span>
+              <span className="figure-value blue num">{left > 0 ? clock(left) : tick && tick > now ? `≈ ${clock(tick - now)}` : 'Now'}</span>
             </div>
           )}
           <p>{open ? (left > 0 ? silenceLine(r, role) : 'The deadline has passed. The next automatic check settles it, usually within a few minutes.') : outcomeLine(r, role)}</p>
