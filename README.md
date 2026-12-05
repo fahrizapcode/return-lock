@@ -8,6 +8,23 @@ When you lend a camera to a stranger today, you hold their ID card (KTP) or cash
 
 Built for the Reactive Omni Buildathon, track **Set It and Forget It**.
 
+## For judges (60 seconds)
+
+1. **Open the app:** https://returnlock.vercel.app
+2. **See a rental that settled itself:** [rental #13](https://returnlock.vercel.app/#/rental/13), the one recorded in the demo video. Nobody clicked anything after the deposit was paid. The deposit was returned through the Callback Proxy **58 seconds after the deadline**.
+   - Deposit paid (`openRental`): [`0xc60950ca…2248`](https://sepolia.basescan.org/tx/0xc60950ca19c901b9b3d7643c43d51bb053bb55fa711ba88df0c5d07b919d2248)
+   - Automatic payout (`settleDue` from the Callback Proxy): [`0xddd0ac4d…9be7`](https://sepolia.basescan.org/tx/0xddd0ac4dac8c45b461cfb924743f16310e9cfd5005a9ae014b275dc5e5169be7)
+   - The Lasna transaction that requested it, triggered by a Cron100 tick: listed under the reactive contract on [Reactscan](https://lasna.reactscan.net/address/0x36cC5b94246744B82EE1F7def42214Ff6e834EB8)
+3. **Read the contracts:** both are verified on Sourcify (links under [Contracts](#contracts)). The whole rule lives in [`RentalVault.sol`](src/RentalVault.sol) and [`ReturnLockReactive.sol`](src/ReturnLockReactive.sol).
+
+**Try it yourself (about 5 minutes):**
+1. In MetaMask, use **two different accounts** on Base Sepolia: one is the owner, one is the renter. The renter needs a little Base Sepolia ETH from any faucet (0.001 ETH is enough for a deposit plus gas).
+2. As the owner, open the app, choose **New rental**, set the return time a few minutes ahead and the window to **1 min (demo)**, then copy the share link.
+3. As the renter, open the link and pay the deposit.
+4. Do nothing. Once the deadline passes, the rental page shows a countdown to the next automatic check. The deposit comes back on its own, usually within about 2 minutes. A **Settle now** button only appears 5 minutes after the deadline, as a fallback in case the automation is down.
+
+To see the other outcomes, act as the owner before the deadline: **Claim damage** (then stay silent as the renter, and the claim is paid automatically), or claim and then **Dispute** as the renter (nobody resolves it, so the claim is split 50/50 automatically).
+
 ## The rule: silence means agreement
 
 | What happens | Outcome |
@@ -22,7 +39,13 @@ If the automation is ever down, anyone can call `settle(id)` once a rental is du
 
 ## Why Reactive Network
 
-A normal contract cannot wake itself up when a deadline passes. Someone has to run a bot that calls it, and that bot can be switched off. ReturnLock has no bot:
+A normal contract cannot wake itself up when a deadline passes. Someone has to run a bot that calls it, and that bot can be switched off. In a deposit dispute, the party who benefits from waiting is exactly the party who would switch it off. ReturnLock has no bot.
+
+It needs Reactive for two kinds of reactivity at once:
+- **Event-driven:** every deadline is born or moved by an event on Base (`RentalOpened`, `ClaimOpened`, `ClaimDisputed`). The reactive contract learns about it from the event alone, with no indexer or server, and forgets the rental on `RentalClosed`.
+- **Time-driven:** a deadline passing is not an event. Nothing happens on chain when a clock runs out. Reactive's Cron gives the contract a heartbeat, so "nobody did anything" can still trigger a payout.
+
+Neither half is enough alone: events without a clock never notice silence, and a clock without events would have to scan the vault on every tick.
 
 ```
 Base Sepolia                     Reactive Network (Lasna)                  Base Sepolia
@@ -43,6 +66,8 @@ Safety details:
 - Callback fees are paid only from the vault's **gas reserve** (`balance - totalLocked`). A callback can never spend a renter's deposit.
 - A payout to an address that rejects ETH is kept in `owed` and can be withdrawn later; it never blocks the settlement.
 - The reactive contract ignores logs from any other contract and never reverts in `react()`.
+- After requesting a settlement it waits 120 seconds before asking again for the same rental. If a callback is slow or lost it is retried, and because `settleDue` pays at most once, a retry can never pay twice.
+- Only our reactive contract can trigger `settleDue`: the vault checks both the Callback Proxy as the caller and the `rvm` address the proxy injects.
 - Fallback: `settle(id)` is public and applies the same rule once a rental is due, so a reactive contract that runs out of lREACT delays a payout but never locks it. A late callback after a manual settle does nothing.
 
 ## Contracts
@@ -56,7 +81,7 @@ Both contracts are verified on Sourcify (exact match): [vault](https://repo.sour
 
 ## Proof of the full loop (testnet)
 
-Rental #4: the owner claimed damage, the renter stayed silent, and the claim was paid automatically 6 seconds after the deadline.
+Rental #13 (owner stayed silent, deposit returned automatically 58 s after the deadline) is linked under [For judges](#for-judges-60-seconds). Rental #4: the owner claimed damage, the renter stayed silent, and the claim was paid automatically 6 seconds after the deadline.
 
 | Step | Chain | Transaction |
 |---|---|---|
@@ -131,13 +156,17 @@ cast send $VAULT "openRental(address,uint64,uint64)" <OWNER_ADDRESS> $RETURN_BY 
 cast call $VAULT "rentals(uint256)" 1 --rpc-url $BASE     # status 4 = Closed
 ```
 
-Proof to collect for the submission:
+Where to look afterwards:
 1. `openRental` transaction on Base Sepolia (origin event)
-2. The reactive transaction on Lasna (`SettlementRequested`) — see https://lasna.reactscan.net/
+2. The reactive transaction on Lasna (`SettlementRequested`): see the reactive contract on https://lasna.reactscan.net/
 3. The callback transaction on Base Sepolia calling `settleDue`, with the `RentalClosed` event
 
-## Limits
+## Limits and roadmap
 
-- No arbiter: an unresolved dispute is split in half. A real product would add a trusted resolver.
-- Deadlines are compared using Reactive Network's clock; the vault re-checks with Base's clock, so a slightly early callback simply does nothing and is retried after 2 minutes.
-- Testnet only. Amounts are in ETH; a real product for Indonesian rental shops would need a licensed payment partner (QRIS) in front.
+What it does not do yet, honestly:
+- **No arbiter.** An unresolved dispute is split in half. That is fair enough to stop either side from stalling, but it is not justice. Next: an optional arbiter chosen when the rental opens (a rental shop association, for example) who can decide a dispute before the split happens.
+- **No late fee.** If the renter returns the item late, the owner has to use a damage claim to charge for it. Next: a per-day late fee written into the rental, and a "not returned" claim that pays the owner the full deposit if the renter stays silent.
+- **An owner who forgets to act refunds the renter.** This is by design (silence means agreement), but the app should remind owners before the deadline. Next: notifications.
+- **The cron runs even with no open rentals**, which costs lREACT around the clock (about 0.4 lREACT per hour on Cron100). Next: subscribe to the cron only while at least one rental is open, and unsubscribe when the last one closes.
+- **Clock differences.** Deadlines are compared using Reactive Network's clock; the vault re-checks with Base's clock, so a slightly early callback simply does nothing and is retried after 2 minutes.
+- **Testnet only.** Amounts are in ETH. A real product for Indonesian rental shops would put a licensed payment partner (QRIS) in front, so renters pay in rupiah and never see a wallet.
