@@ -11,7 +11,8 @@ const anvil = defineChain({
 });
 
 export const chain: Chain = env.VITE_CHAIN === 'anvil' ? anvil : baseSepolia;
-export const rpcUrl: string = env.VITE_RPC_URL || chain.rpcUrls.default.http[0];
+// .env.local is loaded in every mode, so its Base Sepolia VITE_RPC_URL must not leak into anvil mode.
+export const rpcUrl: string = (chain.id === anvil.id ? '' : env.VITE_RPC_URL) || chain.rpcUrls.default.http[0];
 
 const vaultEnv = (env.VITE_VAULT_ADDRESS ?? '').trim();
 export const vaultAddress: Address | null = isAddress(vaultEnv) ? vaultEnv : null;

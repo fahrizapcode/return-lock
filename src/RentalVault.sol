@@ -143,6 +143,18 @@ contract RentalVault is IPayer {
     function settleDue(address rvm, uint256 id) external {
         if (msg.sender != address(callbackProxy)) revert NotAllowed();
         if (rvm != reactive) revert NotAllowed();
+        _settle(id);
+    }
+
+    /// @notice Fallback for when the reactive loop is down (e.g. out of lREACT):
+    ///         anyone may apply the same time-based rule once a rental is due.
+    ///         Outcomes are identical to settleDue, so this cannot favour the caller.
+    function settle(uint256 id) external {
+        if (!_isDue(rentals[id])) revert WrongStatus();
+        _settle(id);
+    }
+
+    function _settle(uint256 id) internal {
         Rental storage r = rentals[id];
         if (block.timestamp <= r.deadline) return;
 
@@ -156,7 +168,10 @@ contract RentalVault is IPayer {
     }
 
     function isDue(uint256 id) external view returns (bool) {
-        Rental storage r = rentals[id];
+        return _isDue(rentals[id]);
+    }
+
+    function _isDue(Rental storage r) internal view returns (bool) {
         return (r.status == Status.Active || r.status == Status.Claimed || r.status == Status.Disputed)
             && block.timestamp > r.deadline;
     }

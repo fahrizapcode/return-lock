@@ -31,7 +31,7 @@ contract MockProxy {
 contract ReturnLockReactiveTest is Test {
     address constant SYSTEM = 0x8888888888888888888888888888888888888888;
     address constant CRON_SOURCE = 0x0000000000000000000000000000000000fffFfF;
-    uint256 constant CRON10 = 0x04463f7c1651e6b9774d7f85c85bb94654e3c46ca79b0c16fb16d4183307b687;
+    uint256 constant CRON100 = 0xb49937fb8970e19fd46d48f7e3fb00d659deac0347f79cd7cb542f0fc1503c70;
     uint256 constant ORIGIN = 84532;
 
     MockSystem sys;
@@ -46,7 +46,7 @@ contract ReturnLockReactiveTest is Test {
         sys = MockSystem(payable(SYSTEM));
         proxy = new MockProxy();
         vault = new RentalVault(IPayable(payable(address(proxy))));
-        rx = new ReturnLockReactive(ORIGIN, address(vault), CRON10);
+        rx = new ReturnLockReactive(ORIGIN, address(vault), CRON100);
         vault.setReactive(address(rx));
         vm.deal(renter, 10 ether);
     }
@@ -73,7 +73,7 @@ contract ReturnLockReactiveTest is Test {
         IReactive.LogRecord memory rec;
         rec.chainId = 5318007;
         rec.contractAddress = CRON_SOURCE;
-        rec.topic0 = CRON10;
+        rec.topic0 = CRON100;
         vm.prank(SYSTEM);
         rx.react(rec);
     }

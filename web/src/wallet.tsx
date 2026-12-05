@@ -152,7 +152,7 @@ function friendlyError(name: string): string {
 
 type VaultWrite =
   | { fn: 'openRental'; args: [Address, bigint, bigint]; value: bigint }
-  | { fn: 'markReturned' | 'acceptClaim' | 'disputeClaim'; args: [bigint] }
+  | { fn: 'markReturned' | 'acceptClaim' | 'disputeClaim' | 'settle'; args: [bigint] }
   | { fn: 'claimDamage'; args: [bigint, bigint] }
   | { fn: 'withdraw'; args: [] };
 

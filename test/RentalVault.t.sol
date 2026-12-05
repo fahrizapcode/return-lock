@@ -181,6 +181,67 @@ contract RentalVaultTest is Test {
         assertEq(address(bad).balance, 1 ether);
         assertEq(v.totalLocked(), 0);
     }
+
+    // ------------------------------------------------ public settle() fallback
+
+    function test_publicSettleBeforeDueReverts() public {
+        uint256 id = _open();
+        vm.prank(makeAddr("stranger"));
+        vm.expectRevert(RentalVault.WrongStatus.selector);
+        v.settle(id);
+    }
+
+    function test_publicSettleOwnerSilentRefundsRenter() public {
+        uint256 id = _open();
+        vm.warp(block.timestamp + 1 hours + WINDOW + 1);
+        vm.prank(makeAddr("stranger"));
+        v.settle(id);
+        assertEq(renter.balance, 10 ether);
+        assertEq(lender.balance, 0);
+        assertEq(v.totalLocked(), 0);
+    }
+
+    function test_publicSettleRenterSilentPaysClaim() public {
+        uint256 id = _open();
+        vm.prank(lender);
+        v.claimDamage(id, 0.4 ether);
+        vm.warp(block.timestamp + WINDOW + 1);
+        vm.prank(lender);
+        v.settle(id);
+        assertEq(lender.balance, 0.4 ether);
+        assertEq(renter.balance, 9.6 ether);
+    }
+
+    function test_publicSettleUnresolvedDisputeSplits() public {
+        uint256 id = _open();
+        vm.prank(lender);
+        v.claimDamage(id, 0.4 ether);
+        vm.prank(renter);
+        v.disputeClaim(id);
+        vm.warp(block.timestamp + WINDOW + 1);
+        vm.prank(renter);
+        v.settle(id);
+        assertEq(lender.balance, 0.2 ether);
+        assertEq(renter.balance, 9.8 ether);
+    }
+
+    function test_publicSettleAfterReactiveSettleReverts() public {
+        uint256 id = _open();
+        vm.warp(block.timestamp + 1 hours + WINDOW + 1);
+        _settle(id);
+        vm.expectRevert(RentalVault.WrongStatus.selector);
+        v.settle(id);
+        assertEq(renter.balance, 10 ether);
+    }
+
+    function test_reactiveSettleAfterPublicSettlePaysOnce() public {
+        uint256 id = _open();
+        vm.warp(block.timestamp + 1 hours + WINDOW + 1);
+        v.settle(id);
+        _settle(id); // late callback: must be a no-op
+        assertEq(renter.balance, 10 ether);
+        assertEq(v.totalLocked(), 0);
+    }
 }
 
 contract Rejecter {

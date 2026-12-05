@@ -53,7 +53,7 @@ let scannedTo = deployBlock - 1n;
 
 async function scanEvents(): Promise<void> {
   if (!vaultAddress) return;
-  const latest = await publicClient.getBlockNumber();
+  const latest = await publicClient.getBlockNumber({ cacheTime: 0 }); // no cache: a just-mined close must be seen
   while (scannedTo < latest) {
     const from = scannedTo + 1n;
     const to = from + chunk - 1n < latest ? from + chunk - 1n : latest;

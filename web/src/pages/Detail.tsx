@@ -276,9 +276,20 @@ function ActionPanel({ r, role, now, onDone }: { r: Rental; role: Role | null; n
   if (!role) return <p>You are viewing this rental. Only the owner and the renter can act on it.</p>;
 
   if (r.status === Status.Closed) return <p>{outcomeLine(r, role)}. Nothing left to do.</p>;
-  if (late) return <p>The deadline has passed, so the rental settles by itself on the next automatic check. No action needed.</p>;
-
   const errorBox = error && <p className="error">{error}</p>;
+
+  if (late) {
+    return (
+      <>
+        <p>The deadline has passed, so the rental settles by itself on the next automatic check. No action needed.</p>
+        <p className="hint">Not settled yet? Anyone can apply the same rule now. The outcome is identical.</p>
+        {errorBox}
+        <button type="button" className="btn btn-outline btn-block" disabled={!!busy} onClick={() => run('settle', () => sendVault(wallet, { fn: 'settle', args: [r.id] }))}>
+          {busy === 'settle' ? 'Confirm in your wallet…' : 'Settle now'}
+        </button>
+      </>
+    );
+  }
 
   if (role === 'owner' && r.status === Status.Active) {
     let claimWei: bigint | null = null;

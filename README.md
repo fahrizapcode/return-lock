@@ -16,6 +16,8 @@ Built for the Reactive Omni Buildathon, track **Set It and Forget It**.
 | Owner claims damage, renter stays silent past the window | Claim paid, **automatically** |
 | Renter disputes, nobody resolves it within the window | Claim split 50/50, **automatically** |
 
+If the automation is ever down, anyone can call `settle(id)` once a rental is due and get exactly the same outcome. A deposit can never be stuck.
+
 ## Why Reactive Network
 
 A normal contract cannot wake itself up when a deadline passes. Someone has to run a bot that calls it, and that bot can be switched off. ReturnLock has no bot:
@@ -24,13 +26,13 @@ A normal contract cannot wake itself up when a deadline passes. Someone has to r
 Base Sepolia                     Reactive Network (Lasna)                  Base Sepolia
 RentalVault ── events ──▶  ReturnLockReactive  ── callback ──▶  RentalVault.settleDue()
  RentalOpened                 tracks each deadline                      pays out the deposit
- ClaimOpened                  wakes on every Cron tick
+ ClaimOpened                  wakes on every Cron100 tick
  ClaimDisputed                asks for settlement when due
  RentalClosed
 ```
 
 1. `RentalVault` (Base Sepolia) holds deposits and emits an event whenever a deadline is set or changes.
-2. `ReturnLockReactive` (Lasna) subscribes to those events and keeps its own list of open rentals and deadlines. It also subscribes to Reactive's Cron events.
+2. `ReturnLockReactive` (Lasna) subscribes to those events and keeps its own list of open rentals and deadlines. It also subscribes to Reactive's Cron100 event (every 100 Lasna blocks, about 2 minutes). Every tick costs lREACT, so a slower cron keeps the contract funded far longer than Cron10 did.
 3. On every Cron tick it checks the list. For each overdue rental it requests a callback to `RentalVault.settleDue(address, id)`.
 4. The Callback Proxy calls the vault. The vault checks that the caller is the proxy and that the injected sender is our reactive contract, then applies the rule.
 
@@ -39,6 +41,7 @@ Safety details:
 - Callback fees are paid only from the vault's **gas reserve** (`balance - totalLocked`). A callback can never spend a renter's deposit.
 - A payout to an address that rejects ETH is kept in `owed` and can be withdrawn later; it never blocks the settlement.
 - The reactive contract ignores logs from any other contract and never reverts in `react()`.
+- Fallback: `settle(id)` is public and applies the same rule once a rental is due, so a reactive contract that runs out of lREACT delays a payout but never locks it. A late callback after a manual settle does nothing.
 
 ## Contracts
 
@@ -54,7 +57,7 @@ forge install foundry-rs/forge-std Reactive-Network/reactive-lib-omni
 forge test
 ```
 
-24 tests, including an end-to-end loop in one EVM: vault event → reactive contract → cron tick → callback → payout.
+30 tests, including an end-to-end loop in one EVM: vault event → reactive contract → cron tick → callback → payout.
 
 ## Deploy (testnet)
 
@@ -64,7 +67,7 @@ You need Base Sepolia ETH and Lasna lREACT in the same wallet.
 export BASE=https://sepolia.base.org
 export LASNA=https://lasna-rpc.rnk.dev/
 export PROXY=0x476F44b11F5C942c58f4c8E3d0300E5710743585   # Callback Proxy on Base Sepolia
-export CRON10=0x04463f7c1651e6b9774d7f85c85bb94654e3c46ca79b0c16fb16d4183307b687
+export CRON100=0xb49937fb8970e19fd46d48f7e3fb00d659deac0347f79cd7cb542f0fc1503c70   # every 100 blocks, ~2 min
 
 # 1. Vault on Base Sepolia
 forge create src/RentalVault.sol:RentalVault --rpc-url $BASE --account testdev --broadcast \
@@ -76,7 +79,7 @@ cast send $VAULT --value 0.005ether --rpc-url $BASE --account testdev
 
 # 3. Reactive contract on Lasna, funded with lREACT
 forge create src/ReturnLockReactive.sol:ReturnLockReactive --rpc-url $LASNA --account testdev --broadcast \
-  --value 2ether --constructor-args 84532 $VAULT $CRON10
+  --value 2ether --constructor-args 84532 $VAULT $CRON100
 export REACTIVE=<Deployed to>
 
 # 4. Tell the vault which reactive contract may settle
@@ -109,7 +112,7 @@ RETURN_BY=$(( $(date +%s) + 60 ))
 cast send $VAULT "openRental(address,uint64,uint64)" <OWNER_ADDRESS> $RETURN_BY 60 \
   --value 0.001ether --rpc-url $BASE --account renter
 
-# Owner does nothing. After about 2 minutes plus a Cron tick:
+# Owner does nothing. After about 2 minutes plus a Cron100 tick (up to ~2 more minutes):
 cast call $VAULT "rentals(uint256)" 1 --rpc-url $BASE     # status 4 = Closed
 ```
 
