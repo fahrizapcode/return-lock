@@ -7,7 +7,7 @@ import { href } from '../router';
 import { useWallet } from '../wallet';
 
 const WINDOWS = [
-  { s: 300, label: '5 min (demo)' },
+  { s: 60, label: '1 min (demo)' },
   { s: 3600, label: '1 hour' },
   { s: 86400, label: '24 hours' },
   { s: 259200, label: '3 days' },

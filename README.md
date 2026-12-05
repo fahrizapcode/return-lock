@@ -47,8 +47,8 @@ Safety details:
 
 | Contract | Chain | Address |
 |---|---|---|
-| `RentalVault` | Base Sepolia (84532) | [`0x8054F8FFA438943Dc425f30661E93C853290f071`](https://sepolia.basescan.org/address/0x8054F8FFA438943Dc425f30661E93C853290f071) |
-| `ReturnLockReactive` | Reactive Lasna (5318007) | [`0x8054F8FFA438943Dc425f30661E93C853290f071`](https://lasna.reactscan.net/address/0x8054F8FFA438943Dc425f30661E93C853290f071) |
+| `RentalVault` | Base Sepolia (84532) | [`0x1f510100DeD9F28B9F2c4D2ba408B56d4aAd995c`](https://sepolia.basescan.org/address/0x1f510100DeD9F28B9F2c4D2ba408B56d4aAd995c) |
+| `ReturnLockReactive` (Cron100) | Reactive Lasna (5318007) | [`0x36cC5b94246744B82EE1F7def42214Ff6e834EB8`](https://lasna.reactscan.net/address/0x36cC5b94246744B82EE1F7def42214Ff6e834EB8) |
 
 ## Run the tests
 

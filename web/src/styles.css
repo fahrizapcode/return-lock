@@ -142,7 +142,11 @@ button:disabled { cursor: not-allowed; opacity: 0.55; }
 .page-inner { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 40px; }
 .page-head { display: flex; flex-direction: column; gap: 14px; }
 .page-head.ruled { padding-bottom: 28px; border-bottom: 1px solid var(--line); }
-.page-head .back { align-self: flex-start; font-size: 13px; font-weight: 600; }
+.back { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px 0 10px; border: 1px solid var(--field); border-radius: 999px; background: #fff; color: var(--ink); font-size: 13px; font-weight: 600; transition: background 0.15s, border-color 0.15s; }
+.back svg { color: var(--muted); transition: transform 0.15s, color 0.15s; }
+.back:hover { background: #f7f8fb; border-color: var(--faint); color: var(--ink); }
+.back:hover svg { color: var(--blue); transform: translateX(-2px); }
+.page-head .back { align-self: flex-start; }
 .page-head h1 { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.03em; }
 .page-head p { margin: 0; font-size: 14px; color: var(--muted); }
 .title-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; }

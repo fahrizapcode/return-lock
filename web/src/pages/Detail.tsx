@@ -128,7 +128,10 @@ function Head() {
   return (
     <div className="top-bar">
       <a className="back" href={href('/app')}>
-        ← Rentals
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M10 3.5 5.5 8l4.5 4.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+        Rentals
       </a>
       <AccountBox />
     </div>
@@ -255,6 +258,9 @@ function useSend(onDone: () => void) {
   return { wallet, busy, error, run };
 }
 
+/** Seconds past the deadline before "Settle now" appears. */
+const FALLBACK_AFTER = 300;
+
 function ActionPanel({ r, role, now, onDone }: { r: Rental; role: Role | null; now: number; onDone: () => void }) {
   const { wallet, busy, error, run } = useSend(onDone);
   const [mode, setMode] = useState<'return' | 'claim'>('return');
@@ -279,14 +285,20 @@ function ActionPanel({ r, role, now, onDone }: { r: Rental; role: Role | null; n
   const errorBox = error && <p className="error">{error}</p>;
 
   if (late) {
+    // The manual fallback only shows once the cron has clearly missed, so nobody races the automation.
+    const fallback = now > r.deadline + FALLBACK_AFTER;
     return (
       <>
         <p>The deadline has passed, so the rental settles by itself on the next automatic check. No action needed.</p>
-        <p className="hint">Not settled yet? Anyone can apply the same rule now. The outcome is identical.</p>
-        {errorBox}
-        <button type="button" className="btn btn-outline btn-block" disabled={!!busy} onClick={() => run('settle', () => sendVault(wallet, { fn: 'settle', args: [r.id] }))}>
-          {busy === 'settle' ? 'Confirm in your wallet…' : 'Settle now'}
-        </button>
+        {fallback && (
+          <>
+            <p className="hint">Not settled yet? Anyone can apply the same rule now. The outcome is identical.</p>
+            {errorBox}
+            <button type="button" className="btn btn-outline btn-block" disabled={!!busy} onClick={() => run('settle', () => sendVault(wallet, { fn: 'settle', args: [r.id] }))}>
+              {busy === 'settle' ? 'Confirm in your wallet…' : 'Settle now'}
+            </button>
+          </>
+        )}
       </>
     );
   }
