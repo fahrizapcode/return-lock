@@ -50,6 +50,19 @@ Safety details:
 | `RentalVault` | Base Sepolia (84532) | [`0x1f510100DeD9F28B9F2c4D2ba408B56d4aAd995c`](https://sepolia.basescan.org/address/0x1f510100DeD9F28B9F2c4D2ba408B56d4aAd995c) |
 | `ReturnLockReactive` (Cron100) | Reactive Lasna (5318007) | [`0x36cC5b94246744B82EE1F7def42214Ff6e834EB8`](https://lasna.reactscan.net/address/0x36cC5b94246744B82EE1F7def42214Ff6e834EB8) |
 
+Both contracts are verified on Sourcify (exact match): [vault](https://repo.sourcify.dev/84532/0x1f510100DeD9F28B9F2c4D2ba408B56d4aAd995c), [reactive contract](https://repo.sourcify.dev/5318007/0x36cC5b94246744B82EE1F7def42214Ff6e834EB8).
+
+## Proof of the full loop (testnet)
+
+Rental #4: the owner claimed damage, the renter stayed silent, and the claim was paid automatically 6 seconds after the deadline.
+
+| Step | Chain | Transaction |
+|---|---|---|
+| 1. `openRental` | Base Sepolia | [`0x4f574aa9…ebd2`](https://sepolia.basescan.org/tx/0x4f574aa99042369021e585ad3a03333f8144eaad4fad4531f6d8030a6820ebd2) |
+| 2. `claimDamage` (starts the response deadline) | Base Sepolia | [`0xb5d476bd…228a`](https://sepolia.basescan.org/tx/0xb5d476bd6857b47aebad87ce5ebe65ab7e71267b2cea465f40441b63d10e228a) |
+| 3. `SettlementRequested` on a Cron100 tick | Reactive Lasna | [`0x9b2005b3…a5ea`](https://lasna.reactscan.net/tx/0x9b2005b317e1a1dc0f21c9f3de9e407e3fe1581d9f7a806556e55f546b01a5ea) |
+| 4. Callback `settleDue`, emits `RentalClosed` | Base Sepolia | [`0x843be0fe…bbbf`](https://sepolia.basescan.org/tx/0x843be0fe1db293c1ae6f7300f7aaf61b4337d13ea1a278c0f0ee6891b78bbbf6) |
+
 ## Run the tests
 
 ```bash
