@@ -3,6 +3,7 @@ import type { Address, Hash } from 'viem';
 import { vaultAbi } from './abi';
 import { deployBlock, publicClient, vaultAddress } from './config';
 import { decodeNote, type Note } from './note';
+import snapshotRaw from './snapshot.json?raw';
 
 export enum Status {
   None = 0,
@@ -44,40 +45,116 @@ export const isOpen = (r: Rental) =>
 
 // ------------------------------------------------------------------ event log
 
-// Public RPCs cap the getLogs block range differently (sepolia.base.org allows
-// only 200). Start wide and shrink the chunk whenever a request is refused.
+// Public RPCs cap the getLogs block range differently (publicnode allows 50 000,
+// sepolia.base.org only 200). Start wide and shrink the chunk whenever a range is
+// refused. Rate limits (HTTP 429) are a different error: wait and retry the same range.
 const MIN_CHUNK = 100n;
-let chunk = 9_000n;
+const PARALLEL = 3;
+let chunk = 50_000n;
+
+// Scan progress is kept in localStorage, so a later visit only reads new blocks.
+const SCAN_KEY = `rl.scan.v1.${vaultAddress?.toLowerCase() ?? 'none'}.${deployBlock}`;
+const toJson = (_k: string, v: unknown) => (typeof v === 'bigint' ? `${v}n` : v);
+const fromJson = (_k: string, v: unknown) => (typeof v === 'string' && /^\d+n$/.test(v) ? BigInt(v.slice(0, -1)) : v);
+
 const eventsById = new Map<bigint, RentalEvents>();
 let scannedTo = deployBlock - 1n;
+try {
+  const saved = JSON.parse(localStorage.getItem(SCAN_KEY) ?? 'null', fromJson) as
+    | { scannedTo: bigint; events: [bigint, RentalEvents][] }
+    | null;
+  if (saved && typeof saved.scannedTo === 'bigint') {
+    scannedTo = saved.scannedTo;
+    for (const [id, ev] of saved.events) eventsById.set(id, ev);
+  }
+} catch {
+  /* corrupt cache: scan from the deploy block */
+}
+// Events up to the last build ship with the app (scripts/snapshot.mjs), so a first
+// visit does not have to read the whole chain history through a rate-limited RPC.
+try {
+  const snap = JSON.parse(snapshotRaw, fromJson) as {
+    vault: string;
+    deployBlock: bigint;
+    scannedTo: bigint;
+    events: [bigint, RentalEvents][];
+  };
+  if (snap.vault === vaultAddress?.toLowerCase() && snap.deployBlock === deployBlock && snap.scannedTo > scannedTo) {
+    scannedTo = snap.scannedTo;
+    for (const [id, ev] of snap.events) eventsById.set(id, { ...eventsById.get(id), ...ev });
+  }
+} catch {
+  /* no usable snapshot: scan from the cache or the deploy block */
+}
 
-async function scanEvents(): Promise<void> {
-  if (!vaultAddress) return;
+function saveScan() {
+  try {
+    localStorage.setItem(SCAN_KEY, JSON.stringify({ scannedTo, events: [...eventsById] }, toJson));
+  } catch {
+    /* storage full: progress stays in memory */
+  }
+}
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const isRateLimit = (err: unknown) => /429|rate.?limit|too many requests/i.test(String((err as Error)?.message ?? err));
+
+async function fetchLogs(fromBlock: bigint, toBlock: bigint) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await publicClient.getContractEvents({ address: vaultAddress!, abi: vaultAbi, fromBlock, toBlock });
+    } catch (err) {
+      if (!isRateLimit(err) || attempt >= 5) throw err;
+      await sleep(1000 * 2 ** attempt);
+    }
+  }
+}
+
+type Logs = Awaited<ReturnType<typeof fetchLogs>>;
+function applyLogs(logs: Logs) {
+  for (const log of logs) {
+    const args = log.args as { id?: bigint; toOwner?: bigint; toRenter?: bigint };
+    if (args.id === undefined || !log.transactionHash) continue;
+    const ev = eventsById.get(args.id) ?? {};
+    const ref = { tx: log.transactionHash, block: log.blockNumber };
+    if (log.eventName === 'RentalOpened') ev.opened = ref;
+    else if (log.eventName === 'ClaimOpened') ev.claimed = ref;
+    else if (log.eventName === 'ClaimDisputed') ev.disputed = ref;
+    else if (log.eventName === 'RentalClosed') ev.closed = { ...ref, toOwner: args.toOwner ?? 0n, toRenter: args.toRenter ?? 0n };
+    eventsById.set(args.id, ev);
+  }
+}
+
+async function runScan(): Promise<void> {
   const latest = await publicClient.getBlockNumber({ cacheTime: 0 }); // no cache: a just-mined close must be seen
   while (scannedTo < latest) {
-    const from = scannedTo + 1n;
-    const to = from + chunk - 1n < latest ? from + chunk - 1n : latest;
-    let logs;
-    try {
-      logs = await publicClient.getContractEvents({ address: vaultAddress, abi: vaultAbi, fromBlock: from, toBlock: to });
-    } catch (err) {
-      if (chunk <= MIN_CHUNK) throw err;
-      chunk = chunk / 4n > MIN_CHUNK ? chunk / 4n : MIN_CHUNK;
-      continue;
+    const ranges: [bigint, bigint][] = [];
+    for (let from = scannedTo + 1n; ranges.length < PARALLEL && from <= latest; from += chunk) {
+      ranges.push([from, from + chunk - 1n < latest ? from + chunk - 1n : latest]);
     }
-    for (const log of logs) {
-      const args = log.args as { id?: bigint; toOwner?: bigint; toRenter?: bigint };
-      if (args.id === undefined || !log.transactionHash) continue;
-      const ev = eventsById.get(args.id) ?? {};
-      const ref = { tx: log.transactionHash, block: log.blockNumber };
-      if (log.eventName === 'RentalOpened') ev.opened = ref;
-      else if (log.eventName === 'ClaimOpened') ev.claimed = ref;
-      else if (log.eventName === 'ClaimDisputed') ev.disputed = ref;
-      else if (log.eventName === 'RentalClosed') ev.closed = { ...ref, toOwner: args.toOwner ?? 0n, toRenter: args.toRenter ?? 0n };
-      eventsById.set(args.id, ev);
+    const results = await Promise.allSettled(ranges.map(([f, t]) => fetchLogs(f, t)));
+    // Apply results in block order and stop at the first failure.
+    for (let i = 0; i < results.length; i++) {
+      const res = results[i];
+      if (res.status === 'rejected') {
+        if (isRateLimit(res.reason) || chunk <= MIN_CHUNK) throw res.reason;
+        chunk = chunk / 4n > MIN_CHUNK ? chunk / 4n : MIN_CHUNK;
+        break;
+      }
+      applyLogs(res.value);
+      scannedTo = ranges[i][1];
     }
-    scannedTo = to;
+    saveScan();
   }
+}
+
+// One scan at a time: polling and page loads share the scan already running.
+let scanning: Promise<void> | null = null;
+function scanEvents(): Promise<void> {
+  if (!vaultAddress) return Promise.resolve();
+  scanning ??= runScan().finally(() => {
+    scanning = null;
+  });
+  return scanning;
 }
 
 // ------------------------------------------------------- transaction lookups

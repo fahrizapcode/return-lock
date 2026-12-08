@@ -1,0 +1,244 @@
+{
+ "vault": "0x1f510100ded9f28b9f2c4d2ba408b56d4aad995c",
+ "deployBlock": "67680991n",
+ "scannedTo": "69026650n",
+ "events": [
+  [
+   "1n",
+   {
+    "opened": {
+     "tx": "0x7449eb23c852e7c8613edf8c7ab7dd6636fc2e90b87cbe0948145751aed71bf0",
+     "block": "67687876n"
+    },
+    "closed": {
+     "tx": "0xcd693bb41b2348f2be2a86ab9bdf86b522aaa0ad9bcebabc0120e1f5b31c18a8",
+     "block": "67688250n",
+     "toOwner": "0n",
+     "toRenter": "10000000000000000n"
+    }
+   }
+  ],
+  [
+   "2n",
+   {
+    "opened": {
+     "tx": "0x69f23595db5dece7b1a3d6f7881ff259da4da16b358f039cf87c1178262ea40a",
+     "block": "67688959n"
+    },
+    "claimed": {
+     "tx": "0xed822ba5af08d196c8517c48fb66c361b1dcb8fef4839e5cf8053c0ed553cf9b",
+     "block": "67689165n"
+    },
+    "closed": {
+     "tx": "0x38d2cc3cfdaf893bdbd5c7c2d03cd11231e4c2e8d4495498f4604de780aa5977",
+     "block": "67689443n",
+     "toOwner": "2000000000000000n",
+     "toRenter": "3000000000000000n"
+    }
+   }
+  ],
+  [
+   "3n",
+   {
+    "opened": {
+     "tx": "0x88537ff2599b05decb31e40d24e46b3725c05c24f9993ebe698e4b09ef4e3e13",
+     "block": "67757426n"
+    },
+    "closed": {
+     "tx": "0x8902276dbfc2cb3aede216b2915c23483284674009c58e28be20724d8e38921e",
+     "block": "67757921n",
+     "toOwner": "0n",
+     "toRenter": "10000000000000000n"
+    }
+   }
+  ],
+  [
+   "4n",
+   {
+    "opened": {
+     "tx": "0x4f574aa99042369021e585ad3a03333f8144eaad4fad4531f6d8030a6820ebd2",
+     "block": "67758744n"
+    },
+    "claimed": {
+     "tx": "0xb5d476bd6857b47aebad87ce5ebe65ab7e71267b2cea465f40441b63d10e228a",
+     "block": "67759126n"
+    },
+    "closed": {
+     "tx": "0x843be0fe1db293c1ae6f7300f7aaf61b4337d13ea1a278c0f0ee6891b78bbbf6",
+     "block": "67759457n",
+     "toOwner": "5000000000000000n",
+     "toRenter": "5000000000000000n"
+    }
+   }
+  ],
+  [
+   "5n",
+   {
+    "opened": {
+     "tx": "0x912be1ab971e812d231c1472ddb043f4a0c3b2cbd21cd5f0671cacbf2d1d8bad",
+     "block": "67760764n"
+    },
+    "closed": {
+     "tx": "0x4eb03af1dda04f4692426e57274781a03ffb59945843e053c1754f1c22850b05",
+     "block": "67761585n",
+     "toOwner": "0n",
+     "toRenter": "2000000000000000n"
+    }
+   }
+  ],
+  [
+   "6n",
+   {
+    "opened": {
+     "tx": "0x3147f35fff25bb960020ff13814eb6033632f0aba8c7d9124a5009cee43281f3",
+     "block": "67762712n"
+    },
+    "closed": {
+     "tx": "0xdfa179a2eb749871532994ba7e34598c2f8f94a66cca99fe96f8ae4bc1d2e879",
+     "block": "67763553n",
+     "toOwner": "0n",
+     "toRenter": "3000000000000000n"
+    }
+   }
+  ],
+  [
+   "7n",
+   {
+    "opened": {
+     "tx": "0x26de64fa0292935e4640fbb3c3d9e8a864a796fd88e2d4a651761e3691babeee",
+     "block": "67776535n"
+    },
+    "closed": {
+     "tx": "0x402dae26e3b4b792e5564515289ca68f28dc48be8085dc780017f67fb307cb04",
+     "block": "67777355n",
+     "toOwner": "0n",
+     "toRenter": "3000000000000000n"
+    }
+   }
+  ],
+  [
+   "8n",
+   {
+    "opened": {
+     "tx": "0x6abd11b356fe526c26274afc7fefe74f09777bf9084255a271a7511cdc2af6ee",
+     "block": "67783648n"
+    },
+    "closed": {
+     "tx": "0x700a68ec1aca39fd04018944fc6fa28de165f3106a2fa240de8891bb49db2001",
+     "block": "67784518n",
+     "toOwner": "0n",
+     "toRenter": "5000000000000000n"
+    }
+   }
+  ],
+  [
+   "9n",
+   {
+    "opened": {
+     "tx": "0xb3ef9b54c22c9ef9d5d86d83dd7656d73312094b83c10f39de38936c77d12be5",
+     "block": "67785944n"
+    },
+    "closed": {
+     "tx": "0xfc1795305eb73baf9dd7e8815ef54812e720f2641a83cf967dfb93b9d70d0836",
+     "block": "67786746n",
+     "toOwner": "0n",
+     "toRenter": "6000000000000000n"
+    }
+   }
+  ],
+  [
+   "10n",
+   {
+    "opened": {
+     "tx": "0xd749abca3f895117cb384618f25722c31847069101b73a978a367b5c4d75e5bf",
+     "block": "67834038n"
+    },
+    "closed": {
+     "tx": "0x3c810c13c39cb0ac846a6cb96ed88635a50a67c63e71677ba4dd54a90283fedf",
+     "block": "67839662n",
+     "toOwner": "0n",
+     "toRenter": "10000000000000000n"
+    }
+   }
+  ],
+  [
+   "11n",
+   {
+    "opened": {
+     "tx": "0x341ce7dcb3c43820b92d7614b3190a78f3886ed94617555b4b62b96b68cf3444",
+     "block": "67840840n"
+    },
+    "closed": {
+     "tx": "0xc29ebe73fb1f1443cc43fd4e9a1f1edbe7c9f8d8cc34a3e0e88081adb2211914",
+     "block": "67840965n",
+     "toOwner": "0n",
+     "toRenter": "100000000000000000n"
+    }
+   }
+  ],
+  [
+   "12n",
+   {
+    "opened": {
+     "tx": "0x511b2d1e47c418d348357bc3a160a140309908f203b7fc0939c0e47fa74f7b81",
+     "block": "67841243n"
+    },
+    "closed": {
+     "tx": "0x6ba09a933d370b1a60eac205967885be52009542b3feee6390e1997a286befe2",
+     "block": "67842055n",
+     "toOwner": "0n",
+     "toRenter": "10000000000000000n"
+    }
+   }
+  ],
+  [
+   "13n",
+   {
+    "opened": {
+     "tx": "0xc60950ca19c901b9b3d7643c43d51bb053bb55fa711ba88df0c5d07b919d2248",
+     "block": "67848017n"
+    },
+    "closed": {
+     "tx": "0xddd0ac4dac8c45b461cfb924743f16310e9cfd5005a9ae014b275dc5e5169be7",
+     "block": "67849049n",
+     "toOwner": "0n",
+     "toRenter": "100000000000000000n"
+    }
+   }
+  ],
+  [
+   "14n",
+   {
+    "opened": {
+     "tx": "0x538c76a7b6c85f92d58d21a9a43af08fb01a9d4b5a7db4ebf144a0d4ffe1a463",
+     "block": "67869525n"
+    },
+    "claimed": {
+     "tx": "0x24db170dd607e19ee0a23faa75b88ff7d23187f681ad64d3c4fb692de94145fd",
+     "block": "67869972n"
+    },
+    "closed": {
+     "tx": "0xff4d9a73b3e766761686650e73cee6b404e0275850427588324405b3b3c2aede",
+     "block": "67870681n",
+     "toOwner": "5000000000000000n",
+     "toRenter": "5000000000000000n"
+    }
+   }
+  ],
+  [
+   "15n",
+   {
+    "opened": {
+     "tx": "0x9fb3f282d295b954d205c18f6a55825969a650df8d32f31a352a7c982db1ee09",
+     "block": "69023445n"
+    },
+    "closed": {
+     "tx": "0x16397e0e52eb1e4e3a56d0db44fb3343f177766fbb2090b080a5388d10c8bf48",
+     "block": "69024093n",
+     "toOwner": "0n",
+     "toRenter": "10000000000000000n"
+    }
+   }
+  ]
+ ]
+}
